@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>CampusTech | AI Security Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span class="brand-shield">✦</span></div>
+        <div><div class="brand-name">Campus<span>Tech</span></div><div class="brand-subtitle">SECURITY LAB</div></div>
+      </div>
+      <button class="new-chat" id="newChatBtn"><span>＋</span> New conversation</button>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active"><span class="nav-icon">◈</span> AI Security Assistant</button>
+      <button class="nav-item" id="assessmentNav"><span class="nav-icon">▤</span> Assessment overview</button>
+      <div class="side-label recent-label">RECENT CONVERSATIONS</div>
+      <div class="recent-list" id="recentList"><div class="recent-empty">Your conversations will appear here.</div></div>
+      <div class="sidebar-bottom">
+        <div class="ollama-status"><span class="status-dot"></span><div><strong>Local AI environment</strong><small id="connectionLabel">Interface preview mode</small></div></div>
+        <div class="user-row"><div class="avatar">CT</div><div><strong>CampusTech Project</strong><small>Security assessment workspace</small></div><span class="more">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>AI Security Assistant</strong></div>
+        <div class="topbar-right"><span class="environment-pill"><i></i> Local environment</span><button class="icon-button" title="Settings" id="settingsBtn">⚙</button></div>
+      </header>
+
+      <section class="content-wrap">
+        <div class="page-heading">
+          <div><div class="eyebrow"><span class="sparkle">✧</span> AI-POWERED APPLICATION SECURITY</div><h1>Security Assistant</h1><p>Understand vulnerabilities, assess risks and strengthen your application.</p></div>
+          <div class="model-chip"><span class="model-icon">◉</span><div><strong>Ollama</strong><small>Local language model</small></div><span class="chip-dot"></span></div>
+        </div>
+
+        <div class="workspace-grid">
+          <section class="chat-panel">
+            <div class="chat-header"><div class="assistant-identity"><div class="bot-avatar">✧</div><div><strong>CampusTech Security AI</strong><small><span class="green-dot"></span> Ready to assist</small></div></div><button class="subtle-button" id="clearBtn">↻ <span>Clear chat</span></button></div>
+            <div class="messages" id="messages" aria-live="polite">
+              <div class="welcome-block" id="welcomeBlock">
+                <div class="welcome-orb">✧</div>
+                <div class="welcome-kicker">YOUR APPLICATION SECURITY COMPANION</div>
+                <h2>What would you like to<br/><span>investigate today?</span></h2>
+                <p>Ask about your CampusTech application, share a security finding or provide code for review.</p>
+                <div class="suggestion-grid">
+                  <button class="suggestion" data-prompt="Explain the four security areas in our CampusTech project."><span class="suggestion-icon violet">⌘</span><span><strong>Explore security areas</strong><small>Authentication, access control, SQL injection and XSS</small></span><b>↗</b></button>
+                  <button class="suggestion" data-prompt="How should I understand and prioritise a vulnerability risk rating?"><span class="suggestion-icon amber">◷</span><span><strong>Understand risk levels</strong><small>Learn about severity, impact and priority</small></span><b>↗</b></button>
+                  <button class="suggestion" data-prompt="What information should a useful vulnerability finding include?"><span class="suggestion-icon blue">⌕</span><span><strong>Review a finding</strong><small>Location, evidence, impact and remediation</small></span><b>↗</b></button>
+                  <button class="suggestion" data-prompt="Suggest a safe retesting checklist after fixing a web vulnerability."><span class="suggestion-icon green">✓</span><span><strong>Plan a retest</strong><small>Check whether security fixes are effective</small></span><b>↗</b></button>
+                </div>
+              </div>
+            </div>
+            <div class="composer-area">
+              <div class="attachment-preview" id="attachmentPreview" hidden><span>▧</span><span id="fileName">attached-file.js</span><button id="removeFile" aria-label="Remove attachment">×</button></div>
+              <form class="composer" id="chatForm">
+                <input type="file" id="fileInput" accept=".js,.ejs,.html,.css,.json,.txt,.sql,.md,.py,.php,.java,.ts,.jsx,.tsx" hidden />
+                <button type="button" class="attach-button" id="attachBtn" title="Attach code or text file">＋</button>
+                <textarea id="messageInput" rows="1" placeholder="Ask about a vulnerability or paste your security findings..." aria-label="Message"></textarea>
+                <button type="submit" class="send-button" id="sendBtn" aria-label="Send message">↑</button>
+              </form>
+              <div class="composer-foot"><span>AI responses should be verified against your code and test results.</span><span>Enter to send · Shift + Enter for a new line</span></div>
+            </div>
+          </section>
+
+          <aside class="insights-panel">
+            <div class="insights-heading"><div><div class="eyebrow">PROJECT CONTEXT</div><h3>Security scope</h3></div><span class="scope-icon">⌘</span></div>
+            <p class="insights-intro">The four vulnerability areas being investigated in CampusTech.</p>
+            <div class="scope-list">
+              <div class="scope-item"><span class="scope-number n1">01</span><div><strong>Authentication &amp; Access Control</strong><small>Identity, login and permissions</small></div></div>
+              <div class="scope-item"><span class="scope-number n2">02</span><div><strong>Broken Access Control</strong><small>Unauthorised access to resources</small></div></div>
+              <div class="scope-item"><span class="scope-number n3">03</span><div><strong>SQL Injection</strong><small>Unsafe database query handling</small></div></div>
+              <div class="scope-item"><span class="scope-number n4">04</span><div><strong>Cross-Site Scripting (XSS)</strong><small>Unsafe handling of untrusted content</small></div></div>
+            </div>
+            <div class="panel-divider"></div>
+            <div class="assessment-card"><div class="assessment-card-top"><span>ANALYSIS CHECKLIST</span><span class="check-icon">✓</span></div><h4>What the assistant can help explain</h4><ul><li>Vulnerability description and evidence</li><li>Potential risk and application impact</li><li>Affected file, route or code location</li><li>Recommended security improvements</li></ul></div>
+            <div class="privacy-note"><span>▣</span><p><strong>Local AI workflow</strong><br/>Your team can connect this interface to its Ollama-backed API. Avoid uploading real credentials, secrets or personal data.</p></div>
+          </aside>
+        </div>
+        <footer class="page-footer">CampusTech Security Assistant <span>•</span> Academic project prototype</footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
