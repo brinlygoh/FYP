@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusTech | Borrow Equipment</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        .request-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .request-container h1 {
+            margin-bottom: 10px;
+        }
+
+        .equipment-details {
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .equipment-details p {
+            margin: 10px 0;
+        }
+
+        .form-group {
+            margin-top: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .error-message {
+            background: #ffe6e6;
+            color: #b00020;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .button-group button,
+        .button-group a {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .submit-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .cancel-button {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .submit-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>CampusTech IT Equipment Request Portal</h2>
+
+        <p>Welcome, <%= username %></p>
+    </header>
+
+    <main class="request-container">
+
+        <h1>Borrow Equipment</h1>
+
+        <p>Please review the equipment details before submitting your request.</p>
+
+        <% if (error) { %>
+            <div class="error-message">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <section class="equipment-details">
+
+            <h2><%= equipment.equipment_name %></h2>
+
+            <p>
+                <strong>Category:</strong>
+                <%= equipment.category %>
+            </p>
+
+            <p>
+                <strong>Brand:</strong>
+                <%= equipment.brand %>
+            </p>
+
+            <p>
+                <strong>Available Quantity:</strong>
+                <%= equipment.quantity %>
+            </p>
+
+            <p>
+                <strong>Minimum Borrowing Duration:</strong>
+                <%= equipment.min_borrow_days %> day(s)
+            </p>
+
+            <p>
+                <strong>Maximum Borrowing Duration:</strong>
+                <%= equipment.max_borrow_days %> day(s)
+            </p>
+
+        </section>
+
+        <% if (equipment.quantity > 0) { %>
+
+            <form
+                action="/request/<%= equipment.equipment_id %>"
+                method="POST"
+            >
+
+                <input
+                    type="hidden"
+                    name="_csrf"
+                    value="<%= csrfToken %>"
+                >
+
+                <div class="form-group">
+
+                    <label for="borrow_days">
+                        Select Borrowing Duration
+                    </label>
+
+                    <select
+                        id="borrow_days"
+                        name="borrow_days"
+                        required
+                    >
+
+                        <% for (
+                            let days = equipment.min_borrow_days;
+                            days <= equipment.max_borrow_days;
+                            days++
+                        ) { %>
+
+                            <option value="<%= days %>">
+                                <%= days %> day(s)
+                            </option>
+
+                        <% } %>
+
+                    </select>
+
+                </div>
+
+                <div class="button-group">
+
+                    <button
+                        type="submit"
+                        class="submit-button"
+                    >
+                        Submit Request
+                    </button>
+
+                    <a
+                        href="/equipment"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        <% } else { %>
+
+            <p class="error-message">
+                This equipment is currently unavailable for borrowing.
+            </p>
+
+            <div class="button-group">
+                <a
+                    href="/equipment"
+                    class="cancel-button"
+                >
+                    Back to Equipment
+                </a>
+            </div>
+
+        <% } %>
+
+    </main>
+
+</body>
+</html>
