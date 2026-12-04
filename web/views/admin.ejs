@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusTech | Admin Portal</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <h2 class="logo">CampusTech</h2>
+
+        <div class="nav-right">
+
+            <a href="/home" class="dashboard-link">
+                Dashboard
+            </a>
+
+            <!-- Borrowing Requests -->
+            <a href="/admin/requests" class="dashboard-link">
+                Borrowing Requests
+            </a>
+
+            <span>Admin Portal</span>
+
+            <!-- Log Out -->
+            <form action="/logout" method="POST">
+                <input
+                    type="hidden"
+                    name="_csrf"
+                    value="<%= csrfToken %>"
+                >
+
+                <button type="submit" class="logout-btn">
+                    Log Out
+                </button>
+            </form>
+
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+
+        <!-- Admin Welcome Section -->
+        <section class="welcome-section">
+            <h1>Welcome, Admin <%= username %>!</h1>
+
+            <p>
+                Manage the available IT equipment and update
+                equipment quantities.
+            </p>
+        </section>
+
+        <!-- Equipment Management Section -->
+        <section class="equipment-section">
+
+            <h2>Manage Equipment</h2>
+
+            <p class="section-description">
+                View and update the available quantities
+                of CampusTech equipment.
+            </p>
+
+            <div class="equipment-grid">
+
+                <% equipment.forEach(item => { %>
+
+                    <div class="equipment-card">
+
+                        <!-- Equipment Icon -->
+                        <div class="equipment-icon">
+                            <%= item.icon %>
+                        </div>
+
+                        <!-- Equipment Name -->
+                        <h3>
+                            <%= item.equipment_name %>
+                        </h3>
+
+                        <!-- Current Quantity -->
+                        <p class="equipment-quantity">
+                            <strong>Available quantity:</strong>
+                            <%= item.quantity %>
+                        </p>
+
+                        <!-- Quantity Update Form -->
+                        <form
+                            action="/admin/equipment/<%= item.equipment_id %>/quantity"
+                            method="POST"
+                            class="quantity-form"
+                        >
+
+                            <!-- CSRF Protection -->
+                            <input
+                                type="hidden"
+                                name="_csrf"
+                                value="<%= csrfToken %>"
+                            >
+
+                            <label
+                                for="quantity-<%= item.equipment_id %>"
+                            >
+                                Update quantity:
+                            </label>
+
+                            <input
+                                type="number"
+                                id="quantity-<%= item.equipment_id %>"
+                                name="quantity"
+                                min="0"
+                                step="1"
+                                value="<%= item.quantity %>"
+                                required
+                            >
+
+                            <!-- Opens confirmation popup -->
+                            <button
+                                type="button"
+                                class="confirm-update-btn"
+                            >
+                                Update
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                <% }) %>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <p>© 2026 CampusTech. All rights reserved.</p>
+    </footer>
+
+    <!-- Quantity Confirmation Popup -->
+    <div
+        id="quantity-confirmation"
+        class="confirmation-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirmation-title"
+        hidden
+    >
+
+        <div class="confirmation-box">
+
+            <h2 id="confirmation-title">
+                Confirm Quantity
+            </h2>
+
+            <p id="confirmation-message">
+                Are you sure this is the correct available quantity?
+            </p>
+
+            <div class="confirmation-buttons">
+
+                <button
+                    type="button"
+                    id="confirm-yes"
+                    class="confirm-yes-btn"
+                >
+                    Yes
+                </button>
+
+                <button
+                    type="button"
+                    id="confirm-no"
+                    class="confirm-no-btn"
+                >
+                    No
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Confirmation Popup JavaScript -->
+    <script>
+        const confirmationModal =
+            document.getElementById('quantity-confirmation');
+
+        const confirmationMessage =
+            document.getElementById('confirmation-message');
+
+        const yesButton =
+            document.getElementById('confirm-yes');
+
+        const noButton =
+            document.getElementById('confirm-no');
+
+        let selectedForm = null;
+
+        // Open popup when admin clicks Update
+        document.querySelectorAll('.confirm-update-btn').forEach(button => {
+            button.addEventListener('click', () => {
+
+                const form = button.closest('form');
+
+                const quantityInput = form.querySelector(
+                    'input[name="quantity"]'
+                );
+
+                // Validate quantity before showing popup
+                if (!quantityInput.checkValidity()) {
+                    quantityInput.reportValidity();
+                    return;
+                }
+
+                selectedForm = form;
+
+                const equipmentCard =
+                    button.closest('.equipment-card');
+
+                const equipmentName =
+                    equipmentCard.querySelector('h3').textContent.trim();
+
+                const quantity = quantityInput.value;
+
+                confirmationMessage.textContent =
+                    `Are you sure this is the correct available quantity for ${equipmentName}? Quantity: ${quantity}`;
+
+                confirmationModal.hidden = false;
+            });
+        });
+
+        // Yes: submit the form to save the quantity
+        yesButton.addEventListener('click', () => {
+
+            if (selectedForm) {
+                selectedForm.requestSubmit();
+            }
+
+            selectedForm = null;
+            confirmationModal.hidden = true;
+        });
+
+        // No: close popup without saving
+        noButton.addEventListener('click', () => {
+
+            selectedForm = null;
+            confirmationModal.hidden = true;
+        });
+    </script>
+
+</body>
+</html>

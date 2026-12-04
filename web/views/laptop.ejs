@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Laptop Equipment Page</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #003366;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        h2 {
+            color: #003366;
+        }
+
+        .equipment-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .equipment-card {
+            background-color: white;
+            width: 280px;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .equipment-card h3 {
+            color: #003366;
+        }
+
+        .equipment-card p {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .availability {
+            color: green;
+            font-weight: bold;
+        }
+
+        .unavailable {
+            color: red;
+            font-weight: bold;
+        }
+
+        .borrow-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            font-size: 15px;
+        }
+
+        .borrow-btn:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+        .borrow-btn:disabled {
+            background-color: grey;
+            cursor: not-allowed;
+        }
+
+        .notice {
+            text-align: center;
+            margin-top: 30px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Laptop Equipment Borrowing</h1>
+</header>
+
+<div class="container">
+
+    <h2>Available Laptop Equipment</h2>
+
+    <p>
+        Select your preferred laptop model to proceed
+        to the borrowing request page.
+    </p>
+
+    <div class="equipment-container">
+
+        <!-- Dell Laptop -->
+        <div class="equipment-card">
+
+            <h3>Dell 15</h3>
+
+            <p><strong>Equipment Type:</strong> Laptop</p>
+
+            <p><strong>Model:</strong> Dell 15</p>
+
+            <p>
+                <strong>Available Quantity:</strong>
+                <span id="DellStock">Loading...</span>
+            </p>
+
+            <p><strong>Minimum Borrowing Duration:</strong> 1 Day</p>
+            <p><strong>Maximum Borrowing Duration:</strong> 14 Days</p>
+
+            <button
+                id="DellBtn"
+                class="borrow-btn"
+                onclick="borrowLaptop('Dell')"
+                disabled>
+                Borrow Laptop
+            </button>
+
+        </div>
+
+
+        <!-- HP Laptop -->
+        <div class="equipment-card">
+
+            <h3>HP Pavilion</h3>
+
+            <p><strong>Equipment Type:</strong> Laptop</p>
+
+            <p><strong>Model:</strong> HP Pavilion</p>
+
+            <p>
+                <strong>Available Quantity:</strong>
+                <span id="HPStock">Loading...</span>
+            </p>
+
+            <p><strong>Minimum Borrowing Duration:</strong> 1 Day</p>
+            <p><strong>Maximum Borrowing Duration:</strong> 14 Days</p>
+
+            <button
+                id="HPBtn"
+                class="borrow-btn"
+                onclick="borrowLaptop('HP')"
+                disabled>
+                Borrow Laptop
+            </button>
+
+        </div>
+
+
+        <!-- Lenovo Laptop -->
+        <div class="equipment-card">
+
+            <h3>Lenovo Gen 5</h3>
+
+            <p><strong>Equipment Type:</strong> Laptop</p>
+
+            <p><strong>Model:</strong> Lenovo Gen 5</p>
+
+            <p>
+                <strong>Available Quantity:</strong>
+                <span id="LenovoStock">Loading...</span>
+            </p>
+
+            <p><strong>Minimum Borrowing Duration:</strong> 1 Day</p>
+            <p><strong>Maximum Borrowing Duration:</strong> 14 Days</p>
+
+            <button
+                id="LenovoBtn"
+                class="borrow-btn"
+                onclick="borrowLaptop('Lenovo')"
+                disabled>
+                Borrow Laptop
+            </button>
+
+        </div>
+
+    </div>
+
+    <p class="notice">
+        Note: Students may borrow a maximum of 3 laptops
+        for a duration of 1 to 14 days.
+    </p>
+
+</div>
+
+
+    <script>
+
+        // Store laptop quantities retrieved from MySQL
+        let laptopStock = {
+            Dell: 0,
+            HP: 0,
+            Lenovo: 0
+        };
+
+
+        // STEP 1: Retrieve laptop availability from MySQL
+        async function loadLaptopStock() {
+
+            try {
+
+                // Request laptop information from Express API
+                const response = await fetch('/api/laptop-stock');
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve laptop stock");
+                }
+
+                // Convert API response into JavaScript array
+                const laptops = await response.json();
+
+                // Reset stock values
+                laptopStock = {
+                    Dell: 0,
+                    HP: 0,
+                    Lenovo: 0
+                };
+
+                // Match database laptop names with frontend models
+                laptops.forEach(laptop => {
+
+                    if (laptop.equipment_name === "Dell 15") {
+
+                        laptopStock.Dell = Number(laptop.quantity);
+
+                    }
+
+                    else if (laptop.equipment_name === "HP Pavilion") {
+
+                        laptopStock.HP = Number(laptop.quantity);
+
+                    }
+
+                    else if (laptop.equipment_name === "Lenovo Gen 5") {
+
+                        laptopStock.Lenovo = Number(laptop.quantity);
+
+                    }
+
+                });
+
+                // Update laptop availability displayed on page
+                updateStockDisplay();
+
+            } catch (error) {
+
+                console.error("Error loading laptop stock:", error);
+
+                // Display error if database cannot be accessed
+                ["Dell", "HP", "Lenovo"].forEach(model => {
+
+                    const stockElement =
+                        document.getElementById(model + "Stock");
+
+                    const button =
+                        document.getElementById(model + "Btn");
+
+                    stockElement.textContent = "Unable to load";
+                    stockElement.className = "unavailable";
+
+                    button.disabled = true;
+                    button.textContent = "Unavailable";
+
+                });
+
+            }
+
+        }
+
+
+        // STEP 2: Update available quantity on equipment page
+        function updateStockDisplay() {
+
+            for (const model of ["Dell", "HP", "Lenovo"]) {
+
+                const quantity = laptopStock[model];
+
+                const stockElement =
+                    document.getElementById(model + "Stock");
+
+                const button =
+                    document.getElementById(model + "Btn");
+
+                // Check if laptop is available
+                if (Number.isInteger(quantity) && quantity > 0) {
+
+                    // Display available quantity
+                    stockElement.textContent = quantity;
+
+                    stockElement.className = "availability";
+
+                    // Allow student to borrow
+                    button.disabled = false;
+
+                    button.textContent = "Borrow Laptop";
+
+                } else {
+
+                    // Display out of stock
+                    stockElement.textContent = "Out of Stock";
+
+                    stockElement.className = "unavailable";
+
+                    // Disable borrowing button
+                    button.disabled = true;
+
+                    button.textContent = "Unavailable";
+
+                }
+
+            }
+
+        }
+
+
+        // STEP 3: Redirect student to requestBorrow.ejs
+        function borrowLaptop(model) {
+
+            // Check laptop availability
+            if (laptopStock[model] <= 0) {
+
+                alert("This laptop is currently unavailable.");
+
+                return;
+
+            }
+
+            // Redirect student to borrowing request page
+            window.location.href =
+                "/requestBorrow?model=" + encodeURIComponent(model);
+
+        }
+
+
+        // STEP 4: Load laptop availability when page opens
+        loadLaptopStock();
+
+    </script>
+
+</body>
+</html>

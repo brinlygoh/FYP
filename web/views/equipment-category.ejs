@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusTech | <%= categoryName %></title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        .category-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .category-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .category-heading h1 {
+            margin-bottom: 10px;
+            font-size: 30px;
+            color: #222;
+        }
+
+        .category-heading p {
+            color: #666;
+        }
+
+        .category-name {
+            display: block;
+            font-size: 34px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        .category-subtitle {
+            font-size: 22px;
+            margin: 0;
+        }
+
+        .equipment-models {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .model-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .model-card h2 {
+            margin-top: 0;
+        }
+
+        .model-details p {
+            margin: 10px 0;
+        }
+
+        .request-button {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 18px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .request-button:hover {
+            background: #1d4ed8;
+        }
+
+        .unavailable {
+            color: #b91c1c;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .admin-notice {
+            margin-top: 15px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            text-decoration: none;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <nav class="navbar">
+
+        <a href="/home">Dashboard</a>
+
+        <% if (role === 'student') { %>
+            <a href="/my-requests">My Requests</a>
+        <% } %>
+
+        <% if (role === 'admin') { %>
+            <a href="/admin">Admin Portal</a>
+        <% } %>
+
+        <form action="/logout" method="POST">
+            <input
+                type="hidden"
+                name="_csrf"
+                value="<%= csrfToken %>"
+            >
+
+            <button type="submit">Logout</button>
+        </form>
+
+    </nav>
+
+    <main class="category-container">
+
+        <!-- Category Heading -->
+        <div class="category-heading">
+
+            <span class="category-name">
+                <%= icon %> <%= categoryName %>
+            </span>
+
+            <h1 class="category-subtitle">
+                Available <%= categoryName %> Models
+            </h1>
+
+            <p>
+                Browse the available <%= categoryName %> equipment below.
+            </p>
+
+        </div>
+
+        <!-- Equipment Models -->
+        <% if (equipment.length > 0) { %>
+
+            <div class="equipment-models">
+
+                <% equipment.forEach(item => { %>
+
+                    <div class="model-card">
+
+                        <h2>
+                            <%= item.equipment_name %>
+                        </h2>
+
+                        <div class="model-details">
+
+                            <p>
+                                <strong>Brand:</strong>
+                                <%= item.brand || 'Not specified' %>
+                            </p>
+
+                            <p>
+                                <strong>Category:</strong>
+                                <%= categoryName %>
+                            </p>
+
+                            <p>
+                                <strong>Available Quantity:</strong>
+                                <%= item.quantity %>
+                            </p>
+
+                            <p>
+                                <strong>Minimum Borrowing Duration:</strong>
+                                <%= item.min_borrow_days %> days
+                            </p>
+
+                            <p>
+                                <strong>Maximum Borrowing Duration:</strong>
+                                <%= item.max_borrow_days %> days
+                            </p>
+
+                        </div>
+
+                        <% if (role === 'student') { %>
+
+                            <% if (item.quantity > 0) { %>
+
+                                <a
+                                    href="/request/<%= item.equipment_id %>"
+                                    class="request-button"
+                                >
+                                    Request This Equipment
+                                </a>
+
+                            <% } else { %>
+
+                                <p class="unavailable">
+                                    Currently Unavailable
+                                </p>
+
+                            <% } %>
+
+                        <% } else if (role === 'admin') { %>
+
+                            <p class="admin-notice">
+                                Admins can view equipment availability
+                                but cannot submit borrowing requests.
+                            </p>
+
+                        <% } %>
+
+                    </div>
+
+                <% }); %>
+
+            </div>
+
+        <% } else { %>
+
+            <div class="empty-message">
+
+                <h2>
+                    No <%= categoryName %> models available
+                </h2>
+
+                <p>
+                    There are currently no equipment records
+                    in this category.
+                </p>
+
+            </div>
+
+        <% } %>
+
+        <a href="/home" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+    </main>
+
+</body>
+</html>

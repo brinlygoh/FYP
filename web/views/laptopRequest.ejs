@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusTech | Borrow Equipment</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .request-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .request-container h1 {
+            margin-bottom: 10px;
+        }
+
+        .equipment-details {
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .equipment-details p {
+            margin: 10px 0;
+        }
+
+        .form-group {
+            margin-top: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .duration-message {
+            margin-top: 12px;
+            color: #475569;
+        }
+
+        .error-message {
+            background: #ffe6e6;
+            color: #b00020;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .button-group button,
+        .button-group a {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .submit-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .cancel-button {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .submit-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h2>CampusTech IT Equipment Request Portal</h2>
+        <p>Welcome, <%= username %></p>
+    </header>
+
+    <main class="request-container">
+        <h1>Borrow Equipment</h1>
+        <p>Please review the equipment details before submitting your request.</p>
+
+        <% if (error) { %>
+            <div class="error-message"><%= error %></div>
+        <% } %>
+
+        <section class="equipment-details">
+            <h2><%= laptop.equipment_name %></h2>
+            <p><strong>Category:</strong> Laptop</p>
+            <p><strong>Brand:</strong> <%= selectedModel === 'HP' ? 'HP' : selectedModel === 'Dell' ? 'Dell' : 'Lenovo' %></p>
+            <p><strong>Available Quantity:</strong> <%= laptop.quantity %></p>
+            <p><strong>Minimum Borrowing Duration:</strong> <%= laptop.min_borrow_days %> day(s)</p>
+            <p><strong>Maximum Borrowing Duration:</strong> <%= laptop.max_borrow_days %> day(s)</p>
+        </section>
+
+        <% if (laptop.quantity > 0) { %>
+                <form action="/request/<%= laptop.equipment_id %>" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="laptopModel" value="<%= selectedModel %>">
+
+                <div class="form-group">
+                    <label for="quantity">Select Quantity</label>
+                    <select id="quantity" name="quantity" required>
+                        <% for (let count = 1; count <= Math.min(3, laptop.quantity); count++) { %>
+                            <option value="<%= count %>"><%= count %> laptop(s)</option>
+                        <% } %>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="borrowDate">Select Borrow Date</label>
+                    <input type="date" id="borrowDate" name="borrowDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="borrow_days">Select Borrowing Duration</label>
+                    <select id="borrow_days" name="borrow_days" required>
+                        <% for (let days = laptop.min_borrow_days; days <= laptop.max_borrow_days; days++) { %>
+                            <option value="<%= days %>"><%= days %> day(s)</option>
+                        <% } %>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="returnDate">Expected Return Date</label>
+                    <input type="date" id="returnDate" name="returnDate" readonly required>
+                    <p id="durationNote" class="duration-message">Choose a borrow date and duration to calculate the return date.</p>
+                </div>
+
+                <!-- ====================================== -->
+                <!-- FYP DEMO: PAYMENT VERIFICATION          -->
+                <!-- ====================================== -->
+
+                <div class="form-group payment-form">
+
+                    <h3>Payment Verification</h3>
+
+                    <p style="font-size: 12px; color: #666;">
+                        CampusTech FYP demonstration only.
+                        Use fictional test-card information.
+                        No real payment is processed.
+                    </p>
+
+                    <!-- Payment Card Selection -->
+                    <label for="demo_card">Payment Card</label>
+
+                    <select id="demo_card" name="demo_card" required>
+                        <option value="">Select a test card</option>
+                        <option value="visa_demo">Visa Test - 4242</option>
+                        <option value="mastercard_demo">Mastercard Test - 4444</option>
+                    </select>
+
+                    <!-- Cardholder Name -->
+                    <div class="form-group">
+                        <label for="cardholder">Cardholder Name</label>
+                        <input
+                            type="text"
+                            id="cardholder"
+                            name="demo_cardholder"
+                            placeholder="Enter fictional cardholder name"
+                            maxlength="100"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+
+                    <!-- Fictional Card Number -->
+                    <div class="form-group">
+                        <label for="card_number">Card Number</label>
+                        <input
+                            type="text"
+                            id="card_number"
+                            name="demo_card_number"
+                            placeholder="0000 0000 0000 4242"
+                            maxlength="19"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+
+                    <!-- Expiry Date -->
+                    <div class="form-group">
+                        <label for="expiry">Expiry Date (MM/YY)</label>
+                    <input
+                        type="text"
+                        id="expiry"
+                        name="demo_expiry"
+                        placeholder="MM/YY"
+                        maxlength="5"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        required
+                    >
+                    </div>
+
+                    <!-- Demo CVV -->
+                    <div class="form-group">
+                    <label for="demo_request_code">Verification Code</label>
+                    <input
+                        type="text"
+                        id="demo_request_code"
+                        name="demo_request_code"
+                        placeholder="123"
+                        maxlength="3"
+                        pattern="[0-9]{3}"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        required
+                    >
+                    </div>
+
+                </div>
+
+                <!-- END FYP DEMO PAYMENT -->
+
+
+
+                <div class="button-group">
+                    <button type="submit" class="submit-button">Submit Request</button>
+                    <a href="/equipment/laptop" class="cancel-button">Cancel</a>
+                </div>
+            </form>
+        <% } else { %>
+            <p class="error-message">This equipment is currently unavailable for borrowing.</p>
+            <div class="button-group">
+                <a href="/equipment/laptop" class="cancel-button">Back to Equipment</a>
+            </div>
+        <% } %>
+    </main>
+
+    <script>
+        const borrowDate = document.getElementById('borrowDate');
+        const borrowDays = document.getElementById('borrow_days');
+        const returnDate = document.getElementById('returnDate');
+        const durationNote = document.getElementById('durationNote');
+        if (borrowDate) {
+            // Align with the server-side Singapore-local date check.
+            const now = new Date();
+            const todaySG = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).format(now);
+            borrowDate.min = todaySG;
+
+            function updateReturnDate() {
+                if (!borrowDate.value) {
+                    returnDate.value = '';
+                    durationNote.textContent = 'Choose a borrow date and duration to calculate the return date.';
+                    return;
+                }
+                const days = Number(borrowDays.value);
+                const date = new Date(borrowDate.value + 'T00:00:00Z');
+                date.setUTCDate(date.getUTCDate() + days - 1);
+                returnDate.value = date.toISOString().slice(0, 10);
+                durationNote.textContent = `Borrowing duration: ${days} day(s).`;
+            }
+            borrowDate.addEventListener('change', updateReturnDate);
+            borrowDays.addEventListener('change', updateReturnDate);
+        }
+    </script>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const cardType = document.getElementById('demo_card');
+        const cardNumber = document.getElementById('card_number');
+        const expiry = document.getElementById('expiry');
+        const form = cardNumber.closest('form');
+
+        // Automatically insert spaces every 4 digits
+        cardNumber.addEventListener('input', () => {
+            const digits = cardNumber.value
+                .replace(/\D/g, '')
+                .slice(0, 16);
+
+            cardNumber.value =
+                digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+
+            cardNumber.setCustomValidity('');
+        });
+
+        // Automatically insert / after MM
+        expiry.addEventListener('input', () => {
+            const digits = expiry.value
+                .replace(/\D/g, '')
+                .slice(0, 4);
+
+            expiry.value = digits.length > 2
+                ? digits.slice(0, 2) + '/' + digits.slice(2)
+                : digits;
+
+            expiry.setCustomValidity('');
+        });
+
+        cardType.addEventListener('change', () => {
+            cardNumber.setCustomValidity('');
+        });
+
+        // Validate fictional test-card fields
+        form.addEventListener('submit', (event) => {
+
+            cardNumber.setCustomValidity('');
+            expiry.setCustomValidity('');
+
+            const digits = cardNumber.value.replace(/\D/g, '');
+
+            const expectedLastFour = {
+                visa_demo: '4242',
+                mastercard_demo: '4444'
+            };
+            
+            if (
+                !/^0000\d{12}$/.test(digits) ||
+                !digits.endsWith(
+                    expectedLastFour[cardType.value] || 'INVALID'
+                )
+            ) {
+                cardNumber.setCustomValidity(
+                    'Enter a fictional 16-digit reference starting with 0000 and ending with the selected test card digits.'
+                );
+            }
+
+            // MM = month, YY = year
+            const match = expiry.value.match(/^(\d{2})\/(\d{2})$/);
+
+            if (!match) {
+                expiry.setCustomValidity(
+                    'Enter expiry date in MM/YY format.'
+                );
+            } else {
+                const month = Number(match[1]);
+                const year = 2000 + Number(match[2]);
+
+                const today = new Date();
+                const currentMonth = today.getMonth() + 1;
+                const currentYear = today.getFullYear();
+
+                if (month < 1 || month > 12) {
+                    expiry.setCustomValidity(
+                        'Month must be between 01 and 12.'
+                    );
+                } else if (
+                    year < currentYear ||
+                    (year === currentYear && month < currentMonth)
+                ) {
+                    expiry.setCustomValidity(
+                        'Expiry date cannot be in the past.'
+                    );
+                }
+            }
+
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                form.reportValidity();
+            }
+        });
+    });
+    </script>
+
+</body>
+</html>

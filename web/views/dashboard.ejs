@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusTech | Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        .equipment-card-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .equipment-card-link .equipment-card {
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .equipment-card-link:hover .equipment-card {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">CampusTech</div>
+
+        <div class="navbar-links">
+
+            <% if (role === 'student') { %>
+                <a href="/my-requests" class="dashboard-link">
+                    My Requests
+                </a>
+            <% } %>
+
+            <% if (role === 'admin') { %>
+                <a href="/admin" class="dashboard-link">
+                    Admin Portal
+                </a>
+            <% } %>
+
+            <form action="/logout" method="POST" class="logout-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="logout-button">Log Out</button>
+            </form>
+
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <h1>Welcome, <%= username %>!</h1>
+
+            <p>
+                Welcome to the CampusTech IT Equipment Portal.
+                Browse the equipment available at your school.
+            </p>
+        </section>
+
+        <!-- Equipment Overview -->
+        <section class="equipment-overview">
+            <h2>Available Equipment</h2>
+
+            <p>
+                Select an equipment category below to view its available
+                models and quantities.
+            </p>
+
+            <div class="equipment-grid">
+
+                <% if (equipment && equipment.length > 0) { %>
+
+                    <% equipment.forEach(item => { %>
+
+                        <a
+                            href="/equipment/<%= encodeURIComponent(item.category.toLowerCase()) %>"
+                            class="equipment-card-link"
+                            aria-label="View <%= item.category %> details"
+                        >
+
+                            <div class="equipment-card">
+
+                                <div class="equipment-icon">
+                                    <%= item.icon %>
+                                </div>
+
+                                <h3><%= item.category %></h3>
+
+                                <p>
+                                    <% if (item.category === 'Laptop') { %>
+                                        Portable computers for schoolwork and projects.
+                                    <% } else if (item.category === 'Monitor') { %>
+                                        External displays for improved productivity.
+                                    <% } else if (item.category === 'Keyboard') { %>
+                                        Keyboards for typing and computer use.
+                                    <% } else if (item.category === 'Mouse') { %>
+                                        Mice for navigation and computer control.
+                                    <% } else { %>
+                                        Equipment available for student use.
+                                    <% } %>
+                                </p>
+
+                                <p class="equipment-quantity">
+                                    Available: <%= item.quantity %>
+                                </p>
+
+                                <p class="equipment-card-action">
+                                    View Details →
+                                </p>
+
+                            </div>
+
+                        </a>
+
+                    <% }); %>
+
+                <% } else { %>
+
+                    <p>No equipment is currently available.</p>
+
+                <% } %>
+
+            </div>
+        </section>
+
+        <!-- Security Information -->
+        <section class="security-section">
+            <h2>CampusTech Security</h2>
+
+            <p>
+                CampusTech uses secure password hashing, user authentication,
+                session management, and role-based access control to help
+                protect student and administrator accounts.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; <%= new Date().getFullYear() %> CampusTech IT Equipment Portal</p>
+    </footer>
+
+</body>
+</html>

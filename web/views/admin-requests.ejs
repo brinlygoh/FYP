@@ -1,0 +1,668 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusTech | Borrowing Requests</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        /* GENERAL PAGE */
+
+        .requests-page {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f7fb;
+            color: #263445;
+        }
+
+        /* NAVIGATION BAR */
+
+        .requests-page .navbar {
+            width: 100%;
+            min-height: 85px;
+            padding: 15px 5%;
+            background-color: #1b3e68;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .requests-page .logo {
+            color: white;
+            font-size: 30px;
+            font-weight: bold;
+            margin: 0;
+            text-align: left;
+        }
+
+        .requests-page .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .requests-page .nav-right a {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .requests-page .nav-right a:hover {
+            text-decoration: underline;
+        }
+
+        .requests-page .nav-right .active {
+            text-decoration: underline;
+        }
+
+        .requests-page .nav-right form {
+            margin: 0;
+        }
+
+        .requests-page .logout-btn {
+            width: auto;
+            margin: 0;
+            padding: 12px 24px;
+            background-color: white;
+            color: #1b3e68;
+            border: none;
+            border-radius: 9px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .requests-page .logout-btn:hover {
+            background-color: #dce8f5;
+        }
+
+        /* MAIN CONTENT */
+
+        .requests-container {
+            width: 95%;
+            max-width: 1500px;
+            margin: 40px auto;
+        }
+
+        .requests-welcome {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .requests-welcome h1 {
+            color: #163b68;
+            font-size: 30px;
+            margin-top: 0;
+        }
+
+        .requests-welcome p {
+            color: #64748b;
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        /* REQUEST TABLE */
+
+        .requests-table-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .requests-table-section h2 {
+            color: #163b68;
+            text-align: left;
+            font-size: 25px;
+            margin-top: 0;
+        }
+
+        .table-description {
+            color: #64748b;
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .requests-table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: collapse;
+        }
+
+        .requests-table th {
+            background-color: #163b68;
+            color: white;
+            padding: 14px 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .requests-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .requests-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* STATUS LABELS */
+
+        .status-label {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-approved {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-returned {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        /* ACTION BUTTONS */
+
+        .action-form {
+            display: inline-block;
+            margin: 3px;
+        }
+
+        .action-btn {
+            width: auto;
+            margin: 3px;
+            padding: 9px 13px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .approve-btn {
+            background-color: #16a34a;
+        }
+
+        .approve-btn:hover {
+            background-color: #15803d;
+        }
+
+        .reject-btn {
+            background-color: #dc2626;
+        }
+
+        .reject-btn:hover {
+            background-color: #b91c1c;
+        }
+
+        .return-btn {
+            background-color: #2563eb;
+        }
+
+        .return-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .pay-fine-btn {
+            background-color: #0f766e;
+        }
+
+        .pay-fine-btn:hover {
+            background-color: #115e59;
+        }
+
+        /* FINE INFORMATION */
+
+        .fine-paid {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .fine-unpaid {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .no-fine {
+            color: #64748b;
+        }
+
+        .empty-message {
+            padding: 35px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        /* FOOTER */
+
+        .requests-footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        /* RESPONSIVE LAYOUT */
+
+        @media (max-width: 1000px) {
+            .requests-page .navbar {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .requests-page .nav-right {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .requests-page .logo {
+                font-size: 25px;
+            }
+
+            .requests-page .nav-right a {
+                font-size: 16px;
+            }
+
+            .requests-page .logout-btn {
+                font-size: 16px;
+                padding: 10px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body class="requests-page">
+
+    <!-- NAVIGATION BAR -->
+
+    <nav class="navbar">
+
+        <h2 class="logo">CampusTech</h2>
+
+        <div class="nav-right">
+
+            <a href="/home">
+                Dashboard
+            </a>
+
+            <a href="/admin/requests" class="active">
+                Borrowing Requests
+            </a>
+
+            <a href="/admin">
+                Admin Portal
+            </a>
+
+            <!-- LOG OUT -->
+
+            <form action="/logout" method="POST">
+
+                <input
+                    type="hidden"
+                    name="_csrf"
+                    value="<%= csrfToken %>"
+                >
+
+                <button type="submit" class="logout-btn">
+                    Log Out
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="requests-container">
+
+        <!-- WELCOME SECTION -->
+
+        <section class="requests-welcome">
+
+            <h1>
+                Welcome, Admin <%= username %>!
+            </h1>
+
+            <p>
+                Manage student borrowing requests, approve or reject
+                applications, process equipment returns and manage
+                outstanding fines.
+            </p>
+
+        </section>
+
+
+        <!-- BORROWING REQUESTS SECTION -->
+
+        <section class="requests-table-section">
+
+            <h2>Student Borrowing Requests</h2>
+
+            <p class="table-description">
+                View and manage all CampusTech equipment borrowing requests.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="requests-table">
+
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Student</th>
+                            <th>Equipment</th>
+                            <th>Category</th>
+                            <th>Borrow Duration</th>
+                            <th>Request Date</th>
+                            <th>Expected Return</th>
+                            <th>Actual Return</th>
+                            <th>Status</th>
+                            <th>Fine Amount</th>
+                            <th>Fine Payment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <% if (requests.length === 0) { %>
+
+                            <tr>
+                                <td colspan="12" class="empty-message">
+                                    No borrowing requests found.
+                                </td>
+                            </tr>
+
+                        <% } else { %>
+
+                            <% requests.forEach(request => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <%= request.request_id %>
+                                    </td>
+
+                                    <td>
+                                        <%= request.username %>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            <%= request.equipment_name %>
+                                        </strong>
+
+                                        <% if (request.brand) { %>
+                                            <br>
+                                            <small>
+                                                <%= request.brand %>
+                                            </small>
+                                        <% } %>
+                                    </td>
+
+                                    <td>
+                                        <%= request.category %>
+                                    </td>
+
+                                    <td>
+                                        <%= request.borrow_days %> days
+                                    </td>
+
+                                    <td>
+                                        <%= request.request_date
+                                            ? new Date(request.request_date).toLocaleDateString('en-SG')
+                                            : '-' %>
+                                    </td>
+
+                                    <td>
+                                        <%= request.expected_return_date
+                                            ? new Date(request.expected_return_date).toLocaleDateString('en-SG')
+                                            : '-' %>
+                                    </td>
+
+                                    <td>
+                                        <%= request.actual_return_date
+                                            ? new Date(request.actual_return_date).toLocaleDateString('en-SG')
+                                            : '-' %>
+                                    </td>
+
+                                    <td>
+
+                                        <% if (request.status === 'pending') { %>
+
+                                            <span class="status-label status-pending">
+                                                Pending
+                                            </span>
+
+                                        <% } else if (request.status === 'approved') { %>
+
+                                            <span class="status-label status-approved">
+                                                Approved
+                                            </span>
+
+                                        <% } else if (request.status === 'returned') { %>
+
+                                            <span class="status-label status-returned">
+                                                Returned
+                                            </span>
+
+                                        <% } else { %>
+
+                                            <span class="status-label">
+                                                <%= request.status %>
+                                            </span>
+
+                                        <% } %>
+
+                                    </td>
+
+                                    <td>
+                                        $<%= Number(request.fine_amount || 0).toFixed(2) %>
+                                    </td>
+
+                                    <td>
+
+                                        <% if (Number(request.fine_amount || 0) <= 0) { %>
+
+                                            <span class="no-fine">
+                                                No Fine
+                                            </span>
+
+                                        <% } else if (request.fine_status === 'paid') { %>
+
+                                            <span class="fine-paid">
+                                                Paid
+                                            </span>
+
+                                            <% if (request.cash_paid_at) { %>
+                                                <br>
+                                                <small>
+                                                    <%= new Date(request.cash_paid_at).toLocaleDateString('en-SG') %>
+                                                </small>
+                                            <% } %>
+
+                                        <% } else { %>
+
+                                            <span class="fine-unpaid">
+                                                Unpaid
+                                            </span>
+
+                                        <% } %>
+
+                                    </td>
+
+                                    <td>
+
+                                        <% if (request.status === 'pending') { %>
+
+                                            <!-- APPROVE -->
+
+                                            <form
+                                                action="/admin/requests/<%= request.request_id %>/approve"
+                                                method="POST"
+                                                class="action-form"
+                                                onsubmit="return confirm('Are you sure you want to approve this borrowing request?');"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="_csrf"
+                                                    value="<%= csrfToken %>"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="action-btn approve-btn"
+                                                >
+                                                    Approve
+                                                </button>
+
+                                            </form>
+
+                                            <!-- REJECT -->
+
+                                            <form
+                                                action="/admin/requests/<%= request.request_id %>/reject"
+                                                method="POST"
+                                                class="action-form"
+                                                onsubmit="return confirm('Are you sure you want to reject this borrowing request?');"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="_csrf"
+                                                    value="<%= csrfToken %>"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="action-btn reject-btn"
+                                                >
+                                                    Reject
+                                                </button>
+
+                                            </form>
+
+                                        <% } else if (request.status === 'approved') { %>
+
+                                            <!-- RETURN EQUIPMENT -->
+
+                                            <form
+                                                action="/admin/requests/<%= request.request_id %>/return"
+                                                method="POST"
+                                                class="action-form"
+                                                onsubmit="return confirm('Confirm that this equipment has been returned?');"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="_csrf"
+                                                    value="<%= csrfToken %>"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="action-btn return-btn"
+                                                >
+                                                    Mark as Returned
+                                                </button>
+
+                                            </form>
+
+                                        <% } else if (
+                                            request.status === 'returned' &&
+                                            Number(request.fine_amount || 0) > 0 &&
+                                            request.fine_status !== 'paid'
+                                        ) { %>
+
+                                            <!-- PAY FINE -->
+
+                                            <form
+                                                action="/admin/requests/<%= request.request_id %>/pay-fine"
+                                                method="POST"
+                                                class="action-form"
+                                                onsubmit="return confirm('Confirm that the student has paid the fine in cash?');"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="_csrf"
+                                                    value="<%= csrfToken %>"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="action-btn pay-fine-btn"
+                                                >
+                                                    Mark as Paid
+                                                </button>
+
+                                            </form>
+
+                                        <% } else { %>
+
+                                            <span class="no-fine">-</span>
+
+                                        <% } %>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }) %>
+
+                        <% } %>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="requests-footer">
+
+        <p>
+            © 2026 CampusTech. All rights reserved.
+        </p>
+
+    </footer>
+
+</body>
+</html>

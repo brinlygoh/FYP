@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusTech | Equipment</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body class="dashboard">
+
+<header class="equipment-header">
+    <div>
+        <h1>CampusTech</h1>
+        <p>IT Equipment Request Portal</p>
+    </div>
+
+    <nav>
+        <a href="/home">Home</a>
+    </nav>
+</header>
+
+<main class="equipment-container">
+
+    <section class="equipment-intro">
+        <h2>Available Equipment</h2>
+
+        <p>
+            Browse available Lenovo IT equipment and submit a borrowing request.
+        </p>
+
+        <p>
+            <strong>Borrowing duration:</strong> 1–14 days
+        </p>
+    </section>
+
+    <% const categories = ['Laptop', 'Monitor', 'Keyboard', 'Mouse']; %>
+
+    <% categories.forEach(category => { %>
+
+        <section class="equipment-category">
+
+            <h2><%= category %></h2>
+
+            <section class="equipment-grid">
+
+                <% const categoryEquipment = equipment.filter(
+                    item => item.category === category
+                ); %>
+
+                <% if (categoryEquipment.length === 0) { %>
+
+                    <p>No <%= category.toLowerCase() %> models are currently available.</p>
+
+                <% } else { %>
+
+                    <% categoryEquipment.forEach(item => { %>
+
+                        <div class="equipment-card">
+
+                            <div class="equipment-icon">
+
+                                <% if (item.category === 'Laptop') { %>
+                                    💻
+                                <% } else if (item.category === 'Monitor') { %>
+                                    🖥️
+                                <% } else if (item.category === 'Keyboard') { %>
+                                    ⌨️
+                                <% } else if (item.category === 'Mouse') { %>
+                                    🖱️
+                                <% } %>
+
+                            </div>
+
+                            <div class="equipment-details">
+
+                                <h3><%= item.equipment_name %></h3>
+
+                                <p>
+                                    Brand:
+                                    <strong><%= item.brand %></strong>
+                                </p>
+
+                                <p>
+                                    Available quantity:
+                                    <strong><%= item.quantity %></strong>
+                                </p>
+
+                                <p>
+                                    Borrowing duration:
+                                    <strong>
+                                        <%= item.min_borrow_days %>–<%= item.max_borrow_days %> days
+                                    </strong>
+                                </p>
+
+                                <% if (item.quantity > 0) { %>
+
+                                    <a
+                                        href="/request/<%= item.equipment_id %>"
+                                        class="equipment-button"
+                                    >
+                                        Borrow Equipment
+                                    </a>
+
+                                <% } else { %>
+
+                                    <button class="equipment-button" disabled>
+                                        Out of Stock
+                                    </button>
+
+                                <% } %>
+
+                            </div>
+
+                        </div>
+
+                    <% }); %>
+
+                <% } %>
+
+            </section>
+
+        </section>
+
+    <% }); %>
+
+</main>
+
+</body>
+</html>

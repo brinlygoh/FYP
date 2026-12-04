@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusTech Register</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="login-container">
+        <h1>CampusTech</h1>
+        <h2>Create an Account</h2>
+
+        <p>Register to access the IT Equipment Request Portal.</p>
+
+        <% if (error) { %>
+            <p class="error"><%= error %></p>
+        <% } %>
+
+        <form action="/register" method="POST">
+
+            <!-- CSRF protection token -->
+            <input
+                type="hidden"
+                name="_csrf"
+                value="<%= csrfToken %>"
+            >
+
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                minlength="3"
+                maxlength="50"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                minlength="8"
+                required
+                pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,}"
+                title="Password must contain at least 8 characters, one uppercase letter, one lowercase letter, and one number."
+            >
+
+            <!-- Password requirements -->
+            <div class="password-hint">
+                <p>Password requirements:</p>
+                <ul>
+                    <li>At least 8 characters</li>
+                    <li>At least one uppercase letter (A–Z)</li>
+                    <li>At least one lowercase letter (a–z)</li>
+                    <li>At least one number (0–9)</li>
+                </ul>
+            </div>
+
+            <button type="submit">Register</button>
+        </form>
+
+        <p>Already have an account? <a href="/">Log in</a></p>
+    </div>
+</body>
+</html>
